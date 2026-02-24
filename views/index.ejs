@@ -1,0 +1,30 @@
+<%- include("partials/header", { pageTitle }) %>
+
+<section class="hero">
+  <h1>Triagem de sintomas de tuberculose com atendimento humano</h1>
+  <p>
+    Pacientes podem relatar sintomas com seguranca. Medicos assumem casos, registram notas clinicas
+    e atendem em chat privado.
+  </p>
+  <div class="actions">
+    <a class="btn primary" href="/register">Criar conta</a>
+    <a class="btn ghost" href="/login">Ja tenho conta</a>
+  </div>
+</section>
+
+<section class="cards">
+  <article class="card">
+    <h3>Fluxo por perfil</h3>
+    <p>Conta de paciente e conta de medico com permissoes separadas.</p>
+  </article>
+  <article class="card">
+    <h3>Fila de atendimento</h3>
+    <p>Casos entram em fila, medico assume e acompanha ate o encerramento.</p>
+  </article>
+  <article class="card">
+    <h3>Chat privado</h3>
+    <p>Conversa em tempo real entre paciente e medico responsavel pelo caso.</p>
+  </article>
+</section>
+
+<%- include("partials/footer") %>

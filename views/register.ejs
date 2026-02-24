@@ -1,0 +1,38 @@
+<%- include("partials/header", { pageTitle }) %>
+
+<section class="panel narrow">
+  <h1>Criar conta</h1>
+  <form method="post" action="/register" class="form-grid">
+    <label>
+      Nome completo
+      <input type="text" name="name" required />
+    </label>
+
+    <label>
+      E-mail
+      <input type="email" name="email" required />
+    </label>
+
+    <label>
+      Senha
+      <input type="password" name="password" minlength="6" required />
+    </label>
+
+    <fieldset>
+      <legend>Tipo de conta</legend>
+      <label class="inline">
+        <input type="radio" name="role" value="patient" checked />
+        Paciente
+      </label>
+      <label class="inline">
+        <input type="radio" name="role" value="doctor" />
+        Medico
+      </label>
+    </fieldset>
+
+    <button type="submit" class="btn primary">Criar conta</button>
+  </form>
+  <p class="muted">Ja possui conta? <a href="/login">Entrar</a>.</p>
+</section>
+
+<%- include("partials/footer") %>

@@ -1,0 +1,41 @@
+<%- include("partials/header", { pageTitle }) %>
+
+<section class="panel">
+  <div class="panel-head">
+    <h1>Seus relatos</h1>
+    <a class="btn primary" href="/cases/new">Novo relato</a>
+  </div>
+
+  <% if (!cases.length) { %>
+  <p class="muted">Voce ainda nao abriu nenhum caso.</p>
+  <% } else { %>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Caso</th>
+          <th>Status</th>
+          <th>Risco</th>
+          <th>Medico</th>
+          <th>Atualizado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% cases.forEach((item) => { %>
+        <tr>
+          <td>#<%= item.id %></td>
+          <td><span class="badge status-<%= item.status %>"><%= item.status %></span></td>
+          <td><span class="badge risk-<%= item.risk_level %>"><%= item.risk_level %></span></td>
+          <td><%= item.doctor_name || "Aguardando" %></td>
+          <td><%= item.updated_at %></td>
+          <td><a href="/cases/<%= item.id %>">Abrir</a></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</section>
+
+<%- include("partials/footer") %>

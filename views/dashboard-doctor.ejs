@@ -1,0 +1,69 @@
+<%- include("partials/header", { pageTitle }) %>
+
+<section class="panel">
+  <h1>Fila de espera</h1>
+  <% if (!waitingCases.length) { %>
+  <p class="muted">Sem casos pendentes no momento.</p>
+  <% } else { %>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Caso</th>
+          <th>Paciente</th>
+          <th>Risco</th>
+          <th>Criado em</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% waitingCases.forEach((item) => { %>
+        <tr>
+          <td>#<%= item.id %></td>
+          <td><%= item.patient_name %></td>
+          <td><span class="badge risk-<%= item.risk_level %>"><%= item.risk_level %></span></td>
+          <td><%= item.created_at %></td>
+          <td><a href="/cases/<%= item.id %>">Ver caso</a></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</section>
+
+<section class="panel">
+  <h2>Seus atendimentos</h2>
+  <% if (!assignedCases.length) { %>
+  <p class="muted">Voce ainda nao assumiu casos.</p>
+  <% } else { %>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Caso</th>
+          <th>Paciente</th>
+          <th>Status</th>
+          <th>Risco</th>
+          <th>Atualizado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% assignedCases.forEach((item) => { %>
+        <tr>
+          <td>#<%= item.id %></td>
+          <td><%= item.patient_name %></td>
+          <td><span class="badge status-<%= item.status %>"><%= item.status %></span></td>
+          <td><span class="badge risk-<%= item.risk_level %>"><%= item.risk_level %></span></td>
+          <td><%= item.updated_at %></td>
+          <td><a href="/cases/<%= item.id %>">Abrir</a></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</section>
+
+<%- include("partials/footer") %>

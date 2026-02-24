@@ -1,0 +1,177 @@
+<%- include("partials/header", { pageTitle }) %>
+
+<section class="panel">
+  <div class="panel-head">
+    <h1>Caso #<%= caseData.id %></h1>
+    <div class="tag-row">
+      <span class="badge status-<%= caseData.status %>"><%= caseData.status %></span>
+      <span class="badge risk-<%= caseData.risk_level %>">risco <%= caseData.risk_level %></span>
+      <span class="badge score">score <%= caseData.risk_score %></span>
+    </div>
+  </div>
+  <p class="muted">Criado em <%= caseData.created_at %> | Atualizado em <%= caseData.updated_at %></p>
+</section>
+
+<div class="split">
+  <section class="panel">
+    <h2>Dados do atendimento</h2>
+    <p><strong>Paciente:</strong> <%= caseData.patient_name %> (<%= caseData.patient_email %>)</p>
+    <p><strong>Medico:</strong> <%= caseData.doctor_name || "Aguardando atribuicao" %></p>
+    <p><strong>Duracao:</strong> <%= caseData.duration_days %> dia(s)</p>
+
+    <div class="chip-grid">
+      <span class="chip <%= caseData.fever ? "active" : "" %>">Febre</span>
+      <span class="chip <%= caseData.night_sweats ? "active" : "" %>">Suor noturno</span>
+      <span class="chip <%= caseData.weight_loss ? "active" : "" %>">Perda de peso</span>
+      <span class="chip <%= caseData.blood_coughing ? "active" : "" %>">Tosse com sangue</span>
+    </div>
+
+    <article class="symptom-box">
+      <h3>Descricao dos sintomas</h3>
+      <p><%= caseData.symptoms %></p>
+    </article>
+
+    <% if (currentUser.role === "doctor" && caseData.status === "waiting") { %>
+    <form method="post" action="/cases/<%= caseData.id %>/accept">
+      <button type="submit" class="btn primary">Assumir atendimento</button>
+    </form>
+    <% } %>
+
+    <% if (currentUser.role === "doctor" && caseData.doctor_id === currentUser.id && caseData.status !== "closed") { %>
+    <form method="post" action="/cases/<%= caseData.id %>/close" class="mt-12">
+      <button type="submit" class="btn danger">Encerrar caso</button>
+    </form>
+    <% } %>
+  </section>
+
+  <section class="panel">
+    <h2>Chat privado</h2>
+
+    <% if (!canChat) { %>
+    <p class="muted">O chat libera somente para paciente e medico responsavel pelo caso.</p>
+    <% } else { %>
+    <div id="chatMessages" class="chat-box">
+      <% if (!messages.length) { %>
+      <p class="muted">Sem mensagens ainda.</p>
+      <% } %>
+
+      <% messages.forEach((message) => { %>
+      <article class="message <%= message.sender_id === currentUser.id ? "self" : "other" %>">
+        <header>
+          <strong><%= message.sender_name %></strong>
+          <small><%= message.created_at %></small>
+        </header>
+        <p><%= message.content %></p>
+      </article>
+      <% }) %>
+    </div>
+
+    <% if (caseData.status === "closed") { %>
+    <p class="muted">Caso encerrado. O chat ficou apenas para leitura.</p>
+    <% } else { %>
+    <form id="chatForm" class="chat-form">
+      <textarea id="chatInput" rows="3" maxlength="1000" placeholder="Escreva sua mensagem..." required></textarea>
+      <button type="submit" class="btn primary">Enviar</button>
+    </form>
+    <p id="chatStatus" class="muted"></p>
+    <% } %>
+    <% } %>
+  </section>
+</div>
+
+<% if (currentUser.role === "doctor" && caseData.doctor_id === currentUser.id) { %>
+<section class="panel">
+  <h2>Notas clinicas</h2>
+  <form method="post" action="/cases/<%= caseData.id %>/notes" class="form-grid">
+    <label>
+      Registrar nota
+      <textarea name="note" rows="4" minlength="5" maxlength="2500" required></textarea>
+    </label>
+    <button type="submit" class="btn primary">Salvar nota</button>
+  </form>
+
+  <% if (!notes.length) { %>
+  <p class="muted">Nenhuma nota registrada ainda.</p>
+  <% } else { %>
+  <div class="note-list">
+    <% notes.forEach((note) => { %>
+    <article class="note-item">
+      <header>
+        <strong><%= note.doctor_name %></strong>
+        <small><%= note.created_at %></small>
+      </header>
+      <p><%= note.note %></p>
+    </article>
+    <% }) %>
+  </div>
+  <% } %>
+</section>
+<% } %>
+
+<% if (canChat && caseData.status !== "closed") { %>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  (() => {
+    const caseId = <%= caseData.id %>;
+    const currentUserId = <%= currentUser.id %>;
+    const chatMessages = document.getElementById("chatMessages");
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const chatStatus = document.getElementById("chatStatus");
+    const socket = io();
+
+    function appendMessage(message) {
+      if (!chatMessages) return;
+      const empty = chatMessages.querySelector(".muted");
+      if (empty) empty.remove();
+
+      const item = document.createElement("article");
+      item.className = `message ${message.sender_id === currentUserId ? "self" : "other"}`;
+
+      const header = document.createElement("header");
+      const name = document.createElement("strong");
+      const time = document.createElement("small");
+      name.textContent = message.sender_name;
+      time.textContent = message.created_at;
+      header.appendChild(name);
+      header.appendChild(time);
+
+      const content = document.createElement("p");
+      content.textContent = message.content;
+
+      item.appendChild(header);
+      item.appendChild(content);
+      chatMessages.appendChild(item);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    socket.on("connect", () => {
+      chatStatus.textContent = "Conectado ao chat.";
+      socket.emit("join_case", { caseId });
+    });
+
+    socket.on("disconnect", () => {
+      chatStatus.textContent = "Conexao perdida. Tentando reconectar...";
+    });
+
+    socket.on("chat_error", (message) => {
+      chatStatus.textContent = message;
+    });
+
+    socket.on("new_message", (message) => {
+      appendMessage(message);
+    });
+
+    chatForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const content = chatInput.value.trim();
+      if (!content) return;
+      socket.emit("send_message", { caseId, content });
+      chatInput.value = "";
+      chatInput.focus();
+    });
+  })();
+</script>
+<% } %>
+
+<%- include("partials/footer") %>

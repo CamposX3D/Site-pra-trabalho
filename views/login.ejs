@@ -1,0 +1,21 @@
+<%- include("partials/header", { pageTitle }) %>
+
+<section class="panel narrow">
+  <h1>Entrar</h1>
+  <form method="post" action="/login" class="form-grid">
+    <label>
+      E-mail
+      <input type="email" name="email" required />
+    </label>
+
+    <label>
+      Senha
+      <input type="password" name="password" required />
+    </label>
+
+    <button type="submit" class="btn primary">Entrar</button>
+  </form>
+  <p class="muted">Ainda nao tem conta? <a href="/register">Criar conta</a>.</p>
+</section>
+
+<%- include("partials/footer") %>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= pageTitle %> | Trabalho</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container nav">
+        <a class="brand" href="/">Trabalho</a>
+        <nav>
+          <% if (currentUser) { %>
+          <a href="/dashboard">Painel</a>
+          <% if (currentUser.role === "patient") { %>
+          <a href="/cases/new">Novo relato</a>
+          <% } %>
+          <form method="post" action="/logout" class="inline-form">
+            <button type="submit" class="link-btn">Sair</button>
+          </form>
+          <% } else { %>
+          <a href="/login">Entrar</a>
+          <a href="/register">Criar conta</a>
+          <% } %>
+        </nav>
+      </div>
+    </header>
+    <main class="container">
+      <% if (flash) { %>
+      <div class="flash <%= flash.type %>"><%= flash.message %></div>
+      <% } %>

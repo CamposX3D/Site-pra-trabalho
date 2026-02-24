@@ -1,0 +1,57 @@
+<%- include("partials/header", { pageTitle }) %>
+
+<section class="panel narrow">
+  <h1>Relatar sintomas</h1>
+  <p class="muted">
+    Informe os sintomas principais para acelerar o atendimento. Em caso de falta de ar intensa,
+    procure urgencia imediatamente.
+  </p>
+
+  <form method="post" action="/cases" class="form-grid">
+    <label>
+      Ha quantos dias os sintomas estao presentes?
+      <input type="number" min="0" max="365" name="duration_days" required />
+    </label>
+
+    <fieldset class="symptom-group">
+      <legend>Marque os sintomas observados</legend>
+      <div class="symptom-options">
+        <label class="checkbox">
+          <input type="checkbox" name="fever" />
+          Febre
+        </label>
+
+        <label class="checkbox">
+          <input type="checkbox" name="night_sweats" />
+          Suor noturno
+        </label>
+
+        <label class="checkbox">
+          <input type="checkbox" name="weight_loss" />
+          Perda de peso
+        </label>
+
+        <label class="checkbox">
+          <input type="checkbox" name="blood_coughing" />
+          Tosse com sangue
+        </label>
+      </div>
+    </fieldset>
+
+    <label>
+      Descricao detalhada
+      <textarea
+        name="symptoms"
+        minlength="15"
+        maxlength="2500"
+        rows="6"
+        required
+        placeholder="Ex: tosse persistente, cansaco, febre no fim da tarde..."
+      ></textarea>
+    </label>
+
+    <button type="submit" class="btn primary">Enviar relato</button>
+  </form>
+</section>
+
+<%- include("partials/footer") %>
